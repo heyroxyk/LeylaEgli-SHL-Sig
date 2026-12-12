@@ -166,39 +166,39 @@
 <text class="ghost" clip-path="url(#rail)" x="620.9" y="200" text-anchor="end">S91</text>
 
 <g class="card c1">
-  <text class="lbl" x="24"  y="180">GP</text><text class="val" x="24"  y="195">47</text>
+  <text class="lbl" x="24"  y="180">GP</text><text class="val" x="24"  y="195">50</text>
   <text class="lbl" x="174" y="180">G</text><text class="val" x="174" y="195">3</text>
-  <text class="lbl" x="324" y="180">A</text><text class="val" x="324" y="195">23</text>
-  <text class="lbl" x="474" y="180">PTS</text><text class="val" x="474" y="195">26</text>
+  <text class="lbl" x="324" y="180">A</text><text class="val" x="324" y="195">24</text>
+  <text class="lbl" x="474" y="180">PTS</text><text class="val" x="474" y="195">27</text>
 </g>
 <g class="card c2">
-  <text class="lbl" x="24"  y="180">+/-</text><text class="val" x="24"  y="195">+38</text>
-  <text class="lbl" x="174" y="180">PIM</text><text class="val" x="174" y="195">24</text>
-  <text class="lbl" x="324" y="180">SOG</text><text class="val" x="324" y="195">116</text>
-  <text class="lbl" x="474" y="180">S%</text><text class="val" x="474" y="195">2.6</text>
+  <text class="lbl" x="24"  y="180">+/-</text><text class="val" x="24"  y="195">+41</text>
+  <text class="lbl" x="174" y="180">PIM</text><text class="val" x="174" y="195">26</text>
+  <text class="lbl" x="324" y="180">SOG</text><text class="val" x="324" y="195">123</text>
+  <text class="lbl" x="474" y="180">S%</text><text class="val" x="474" y="195">2.4</text>
 </g>
 <g class="card c3">
-  <text class="lbl" x="24"  y="180">HITS</text><text class="val" x="24"  y="195">69</text>
-  <text class="lbl" x="174" y="180">BLK</text><text class="val" x="174" y="195">52</text>
-  <text class="lbl" x="324" y="180">TK</text><text class="val" x="324" y="195">29</text>
-  <text class="lbl" x="474" y="180">TK-GV</text><text class="val" x="474" y="195">+21</text>
+  <text class="lbl" x="24"  y="180">HITS</text><text class="val" x="24"  y="195">74</text>
+  <text class="lbl" x="174" y="180">BLK</text><text class="val" x="174" y="195">55</text>
+  <text class="lbl" x="324" y="180">TK</text><text class="val" x="324" y="195">30</text>
+  <text class="lbl" x="474" y="180">TK-GV</text><text class="val" x="474" y="195">+22</text>
 </g>
 <g class="card c4">
-  <text class="lbl" x="24"  y="180">CF%</text><text class="val" x="24"  y="195">55.7</text>
-  <text class="lbl" x="174" y="180">FF%</text><text class="val" x="174" y="195">56.3</text>
-  <text class="lbl" x="324" y="180">PDO</text><text class="val" x="324" y="195">106.5</text>
-  <text class="lbl" x="474" y="180">ATOI</text><text class="val" x="474" y="195">20:27</text>
+  <text class="lbl" x="24"  y="180">CF%</text><text class="val" x="24"  y="195">55.4</text>
+  <text class="lbl" x="174" y="180">FF%</text><text class="val" x="174" y="195">55.9</text>
+  <text class="lbl" x="324" y="180">PDO</text><text class="val" x="324" y="195">106.8</text>
+  <text class="lbl" x="474" y="180">ATOI</text><text class="val" x="474" y="195">20:23</text>
 </g>
 <g class="card c5">
   <text class="lbl" x="24"  y="180">GF/60</text><text class="val" x="24"  y="195">5.7</text>
-  <text class="lbl" x="174" y="180">GA/60</text><text class="val" x="174" y="195">2.6</text>
-  <text class="lbl" x="324" y="180">SF/60</text><text class="val" x="324" y="195">36.9</text>
-  <text class="lbl" x="474" y="180">SA/60</text><text class="val" x="474" y="195">28.7</text>
+  <text class="lbl" x="174" y="180">GA/60</text><text class="val" x="174" y="195">2.5</text>
+  <text class="lbl" x="324" y="180">SF/60</text><text class="val" x="324" y="195">37.0</text>
+  <text class="lbl" x="474" y="180">SA/60</text><text class="val" x="474" y="195">29.3</text>
 </g>
 <g class="card c6">
   <text class="lbl" x="24"  y="180">PPP</text><text class="val" x="24"  y="195">6</text>
   <text class="lbl" x="174" y="180">SHP</text><text class="val" x="174" y="195">0</text>
-  <text class="lbl" x="324" y="180">PP ATOI</text><text class="val" x="324" y="195">2:21</text>
-  <text class="lbl" x="474" y="180">SH ATOI</text><text class="val" x="474" y="195">0:36</text>
+  <text class="lbl" x="324" y="180">PP ATOI</text><text class="val" x="324" y="195">2:17</text>
+  <text class="lbl" x="474" y="180">SH ATOI</text><text class="val" x="474" y="195">0:40</text>
 </g>
 </svg>
