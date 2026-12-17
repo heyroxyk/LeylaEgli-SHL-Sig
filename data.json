@@ -31,7 +31,7 @@
   },
   "player": {
     "appliedTPE": 1151,
-    "bankedTPE": 15,
+    "bankedTPE": 18,
     "birthplace": "Zug, Switzerland",
     "currentLeague": "SHL",
     "currentTeamID": 6,
@@ -41,7 +41,7 @@
     "jerseyNumber": 76,
     "name": "Leyla Egli",
     "position": "Right Defense",
-    "totalTPE": 1166,
+    "totalTPE": 1169,
     "weight": 178
   },
   "stats": {
@@ -49,29 +49,29 @@
     "regular": {
       "advanced": {
         "CFPct": 55.8,
-        "FFPct": 57.1,
-        "GA60": 2.6,
+        "FFPct": 56.7,
+        "GA60": 2.7,
         "GF60": 5.7,
-        "PDO": 106,
-        "SA60": 28.8,
-        "SF60": 38.1
+        "PDO": 105.7,
+        "SA60": 28.7,
+        "SF60": 37.4
       },
-      "assists": 28,
-      "gamesPlayed": 56,
-      "giveaways": 8,
-      "goals": 3,
-      "hits": 78,
-      "pim": 32,
+      "assists": 30,
+      "gamesPlayed": 60,
+      "giveaways": 11,
+      "goals": 4,
+      "hits": 85,
+      "pim": 34,
       "plusMinus": 46,
-      "points": 31,
+      "points": 34,
       "ppPoints": 7,
-      "ppTimeOnIce": 7388,
+      "ppTimeOnIce": 7685,
       "shPoints": 0,
-      "shTimeOnIce": 2395,
-      "shotsBlocked": 62,
-      "shotsOnGoal": 137,
-      "takeaways": 32,
-      "timeOnIce": 68713
+      "shTimeOnIce": 2407,
+      "shotsBlocked": 66,
+      "shotsOnGoal": 140,
+      "takeaways": 34,
+      "timeOnIce": 73316
     },
     "season": 91,
     "team": "TBB"
