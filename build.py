@@ -1,12 +1,15 @@
 """Render sig.template.svg + data.json into leyla.svg.
 
-Nothing here draws anything. The template is hand-authored and stays that way;
-this only computes the numbers that change and substitutes them into tokens.
+The template is hand-authored and holds the design. This computes the numbers
+that change and substitutes them into tokens. Two tokens carry generated markup
+rather than a number, because their shape depends on the data: the ticker strip
+(how many stats the current phase has) and the hometown flag (which country).
 
 leyla.svg is written only after the rendered string passes every check in
 validate(). A stale signature is harmless. A broken one appears on every post
 Leyla has ever made, so the failure mode we optimise for is "refuse to write".
 """
+import html
 import json
 import math
 import pathlib
@@ -22,7 +25,8 @@ LOGO_PATH = HERE / "logo.svg"
 OUTPUT_PATH = HERE / "leyla.svg"
 
 CANVAS_WIDTH = 620.0
-BAR_MAX_TPE = 2000.0
+CANVAS_HEIGHT = 200.0
+BAR_MAX_TPE = 2000.0  # the TPE bar is the full canvas height
 
 RADAR_CENTRE_X = 338.0
 RADAR_CENTRE_Y = 78.0
@@ -42,18 +46,23 @@ RADAR_AXES = (
 
 LABEL_PAD = 6.0  # breathing room between a bar label and the zone edge it sits against
 
-# Ticker pacing. Every card holds for the same length of time no matter how many
-# are in the rotation, so adding cards lengthens the loop rather than speeding it
-# up. A card that flashes past cannot be read at all; a card late in a long loop
-# is at least legible to anyone who lingers.
-CARD_DWELL_SECONDS = 3.5
-CARD_FADE_IN = 0.15   # fraction of a card's turn spent fading in
-CARD_FADE_OUT = 0.85  # fraction at which it starts fading out
+PHASE_LABELS = {"preseason": "PRE-SEASON", "regular": "REGULAR SEASON", "playoffs": "PLAYOFFS"}
 
-REGULAR_CARDS = 6
-PLAYOFF_CARDS = 4
+# Ticker layout. Positions come from estimated advance widths, never from the
+# rendered text, so an estimate on the generous side only widens the gaps.
+TICKER_START_X = 24.0
+TICKER_BASELINE = 190.4  # centres 12px Verdana Bold caps in the 28px strip
+TICKER_GAP = 26.0
+TICKER_SPEED = 26.0  # px per second: slow enough to read a value as it passes
+LABEL_ADVANCE = 7.1  # per character of .tk-lbl, tracking included
+VALUE_ADVANCE = 8.3  # per character of .tk-val and .tk-bio
 
-MIN_OUTPUT_BYTES = 24000  # a signature this small has lost either the crest or the rail
+# The hometown line in the identity block. With no flag drawn for the country,
+# the text moves left into the flag's place.
+FLAG_X, FLAG_Y, FLAG_SIZE = 39.0, 144.2, 8.0
+HOME_TEXT_X_WITH_FLAG = 52.0
+
+MIN_OUTPUT_BYTES = 24000  # a signature this small has lost the crest or the ice
 SIZE_TOLERANCE = 0.10
 
 
@@ -70,6 +79,12 @@ def fmt1(value):
     return f"{round1(value):.1f}"
 
 
+def trim(value, places):
+    """Shortest CSS-safe form: 21 rather than 21.00, 14.167 rather than 14.16700."""
+    text = f"{value:.{places}f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
 def text_width(text, size=9.0, tracking=1.0):
     """Rough advance width for the .tpeLbl face.
 
@@ -80,16 +95,22 @@ def text_width(text, size=9.0, tracking=1.0):
     return len(text) * (size * 0.62 + tracking)
 
 
+def esc(text):
+    """API strings land in XML text and attributes; none may be read as markup."""
+    return html.escape(str(text), quote=True)
+
+
 def format_height(raw):
     match = re.fullmatch(r"\s*(\d+)\s*ft\s*(\d+)\s*in\s*", raw)
     if not match:
         raise BuildError(f"cannot parse height {raw!r}; expected a form like '6ft 1in'")
-    return f"{match.group(1)}'{match.group(2)}\""
+    return f"{match.group(1)}\u2019{match.group(2)}\u201d"
 
 
 def format_toi(total_seconds, games):
+    # A call-up before her first game has a stats row of zeroes; show it as such.
     if games <= 0:
-        raise BuildError("cannot average time on ice over zero games played")
+        return "0:00"
     per_game = round(total_seconds / games)
     return f"{per_game // 60}:{per_game % 60:02d}"
 
@@ -113,12 +134,16 @@ def radar_points(attributes):
     return points
 
 
-def bar_geometry(total_tpe, applied_tpe):
-    """Widths and label placement for the TPE bar.
+# --------------------------------------------------------------------------
+# TPE bar: the left edge, filling bottom-up. Labels run bottom-to-top, so a
+# label's length is measured along y.
+# --------------------------------------------------------------------------
 
-    The bar's three zones are the three figures: the solid fill is applied TPE,
-    the lighter fill running out to the head is banked, and the head is the
-    total. Banked is therefore never labelled; it is the gap between the two.
+def bar_geometry(total_tpe, applied_tpe):
+    """Heights and label placement for the vertical TPE bar.
+
+    Applied TPE is the solid cyan fill, banked is the pink running on to the
+    head, and the head is the total. Banked is never labelled; it is the gap.
     """
     if applied_tpe > total_tpe:
         raise BuildError(f"applied TPE {applied_tpe} exceeds total {total_tpe}")
@@ -127,121 +152,201 @@ def bar_geometry(total_tpe, applied_tpe):
             f"total TPE {total_tpe} overflows the {BAR_MAX_TPE:.0f} bar; the design needs rescaling"
         )
 
-    total_px = round1(CANVAS_WIDTH * total_tpe / BAR_MAX_TPE)
-    applied_px = round1(CANVAS_WIDTH * applied_tpe / BAR_MAX_TPE)
+    total_h = round1(CANVAS_HEIGHT * total_tpe / BAR_MAX_TPE)
+    applied_h = round1(CANVAS_HEIGHT * applied_tpe / BAR_MAX_TPE)
+    head_y = round1(CANVAS_HEIGHT - total_h)
+    applied_top = round1(CANVAS_HEIGHT - applied_h)
 
     applied_label = str(applied_tpe)
-    total_label = f"{total_tpe} TPE"
-    scale_label = "2000"
+    short_total = f"{total_tpe} TPE"
+    long_total = f"{total_tpe} TPE \u00b7 {applied_tpe} APPLIED"
 
-    # If the solid zone is too narrow to hold its own number, the number moves
-    # out to the head rather than overrunning into the track. Only reachable
-    # below roughly 100 applied TPE, i.e. a brand new player.
-    if applied_px < text_width(applied_label) + 2 * LABEL_PAD:
+    def fits_above(label):
+        return head_y - LABEL_PAD - text_width(label) >= 0
+
+    def fits_inside(label):
+        return head_y + LABEL_PAD + text_width(label) <= CANVAS_HEIGHT
+
+    # The usual case: applied reads inside the cyan, the total above the head.
+    applied_fits = applied_h >= text_width(applied_label) + 2 * LABEL_PAD
+    if applied_fits and fits_above(short_total):
+        total_label, total_inside = short_total, False
+    else:
+        # Either the cyan is too short for its number, or the head is too near
+        # the top for the total. The applied label gives way and the total
+        # carries the applied figure if there is room, inside the fill (reading
+        # down in fill-coloured ink) when there is none above. "N TPE" alone is
+        # at most 58px, so one of its two placements always fits the 200px bar.
         applied_label = ""
-        total_label = f"{total_tpe} TPE  ·  {applied_tpe} APPLIED"
-
-    # The 2000 scale marker is the first thing to go when the track gets short.
-    track_room = CANVAS_WIDTH - total_px
-    if track_room < text_width(total_label) + text_width(scale_label) + 3 * LABEL_PAD:
-        scale_label = ""
+        placements = [(label, inside) for label in (long_total, short_total)
+                      for inside in (False, True)]
+        total_label, total_inside = next(
+            (label, inside) for label, inside in placements
+            if (fits_inside if inside else fits_above)(label)
+        )
 
     return {
-        "TPE_TOTAL_PX": fmt1(total_px),
-        "TPE_APPLIED_PX": fmt1(applied_px),
-        "TPE_HEAD_X": fmt1(total_px),
-        "TPE_APPLIED_LABEL_X": fmt1(applied_px - LABEL_PAD),
+        "TPE_TOTAL_Y": fmt1(head_y),
+        "TPE_TOTAL_H": fmt1(total_h),
+        "TPE_APPLIED_Y": fmt1(applied_top),
+        "TPE_APPLIED_H": fmt1(applied_h),
+        "TPE_HEAD_Y": fmt1(head_y),
         "TPE_APPLIED_LABEL": applied_label,
-        "TPE_TOTAL_LABEL_X": fmt1(total_px + LABEL_PAD),
+        "TPE_APPLIED_LABEL_Y": fmt1(applied_top + LABEL_PAD),
         "TPE_TOTAL_LABEL": total_label,
-        "TPE_SCALE_LABEL": scale_label,
+        "TPE_TOTAL_LABEL_Y": fmt1(head_y + LABEL_PAD if total_inside else head_y - LABEL_PAD),
+        "TPE_TOTAL_ANCHOR": "end" if total_inside else "start",
+        "TPE_TOTAL_INK": "tpeOn" if total_inside else "tpeInk",
     }
 
 
-def counting_tokens(stats, prefix):
+# --------------------------------------------------------------------------
+# ticker
+# --------------------------------------------------------------------------
+
+def counting_items(line):
     """Figures that mean the same thing over four games as over sixty-six.
 
     Goals, hits and blocks are facts about what happened. They are simply small
-    when the sample is small, which is honest. Contrast advanced_tokens below.
+    when the sample is small, which is honest. Contrast advanced_items below.
     """
-    games = stats["gamesPlayed"]
-    shots = stats["shotsOnGoal"]
-    shooting_pct = (stats["goals"] / shots * 100) if shots else 0.0
-    return {
-        f"{prefix}_GP": str(games),
-        f"{prefix}_G": str(stats["goals"]),
-        f"{prefix}_A": str(stats["assists"]),
-        f"{prefix}_P": str(stats["points"]),
-        f"{prefix}_PM": f"{stats['plusMinus']:+d}",
-        f"{prefix}_PIM": str(stats["pim"]),
-        f"{prefix}_SOG": str(shots),
-        f"{prefix}_SHPCT": fmt1(shooting_pct),
-        f"{prefix}_HITS": str(stats["hits"]),
-        f"{prefix}_BLK": str(stats["shotsBlocked"]),
-        f"{prefix}_TK": str(stats["takeaways"]),
-        f"{prefix}_GV": str(stats["giveaways"]),
+    games = line["gamesPlayed"]
+    shots = line["shotsOnGoal"]
+    shooting_pct = (line["goals"] / shots * 100) if shots else 0.0
+    return [
+        ("GP", str(games)),
+        ("G", str(line["goals"])),
+        ("A", str(line["assists"])),
+        ("PTS", str(line["points"])),
+        ("+/-", f"{line['plusMinus']:+d}"),
+        ("PIM", str(line["pim"])),
+        ("SOG", str(shots)),
+        ("S%", fmt1(shooting_pct)),
+        ("HITS", str(line["hits"])),
+        ("BLK", str(line["shotsBlocked"])),
+        ("TK", str(line["takeaways"])),
         # Shown instead of raw giveaways. Takeaways and this net recover the
-        # giveaway count exactly, so the card loses nothing by carrying it.
-        f"{prefix}_TKGV": f"{stats['takeaways'] - stats['giveaways']:+d}",
-        f"{prefix}_PPP": str(stats["ppPoints"]),
-        f"{prefix}_SHP": str(stats["shPoints"]),
-        f"{prefix}_TOIGP": format_toi(stats["timeOnIce"], games),
-        f"{prefix}_PPTOI": format_toi(stats["ppTimeOnIce"], games),
-        f"{prefix}_SHTOI": format_toi(stats["shTimeOnIce"], games),
-    }
+        # giveaway count exactly, so the ticker loses nothing by carrying it.
+        ("TK-GV", f"{line['takeaways'] - line['giveaways']:+d}"),
+        ("ATOI", format_toi(line["timeOnIce"], games)),
+        ("PPP", str(line["ppPoints"])),
+        ("SHP", str(line["shPoints"])),
+    ]
 
 
-def advanced_tokens(stats, prefix):
+def advanced_items(line):
     """Possession and rate metrics, which estimate true talent rather than record events.
 
-    Deliberately regular-season only. Over a short playoff run these are noise:
-    PDO regresses to 100 by construction, so a four-game 113.3 describes luck,
-    not the player, and putting it on the sig beside a 66-game number would
-    invite exactly the wrong comparison.
+    fetch.py stores these for the regular season only. Over a short run PDO
+    regresses to 100 by construction, so a four-game 113.3 describes luck.
     """
-    advanced = stats["advanced"]
+    advanced = line.get("advanced")
+    if not advanced:
+        return []
+    return [
+        ("CF%", fmt1(advanced["CFPct"])),
+        ("FF%", fmt1(advanced["FFPct"])),
+        ("PDO", fmt1(advanced["PDO"])),
+        ("GF/60", fmt1(advanced["GF60"])),
+        ("GA/60", fmt1(advanced["GA60"])),
+        ("SF/60", fmt1(advanced["SF60"])),
+        ("SA/60", fmt1(advanced["SA60"])),
+    ]
+
+
+def phase_line(stats):
+    phase = stats.get("phase")
+    if phase not in PHASE_LABELS:
+        raise BuildError(f"stats phase {phase!r} is not one of {', '.join(PHASE_LABELS)}")
+    if phase not in stats:
+        raise BuildError(f"stats name phase {phase!r} but carry no {phase!r} block")
+    return phase, stats[phase]
+
+
+def item_width(label, value):
+    return len(label) * LABEL_ADVANCE + 5 + len(value) * VALUE_ADVANCE
+
+
+def ticker_markup(items):
+    """The scrolling strip as markup, plus the loop length it was laid out to.
+
+    Two copies sit one loop apart and the CSS slides the pair left by exactly
+    one loop, so the end frame matches the start. That only holds while one copy
+    is at least as wide as the canvas, or the strip's tail would show a gap.
+    """
+    positions, cursor = [], TICKER_START_X
+    for label, value, _ in items:
+        positions.append(cursor)
+        cursor += item_width(label, value) + TICKER_GAP
+    loop = cursor - TICKER_START_X
+    if loop < CANVAS_WIDTH:
+        raise BuildError(
+            f"ticker strip is {loop:.0f}px, narrower than the {CANVAS_WIDTH:.0f}px canvas; "
+            "the loop would show a gap"
+        )
+
+    lines = []
+    for copy in (0, 1):
+        for (label, value, kind), x in zip(items, positions):
+            x += copy * loop
+            lines.append(
+                f'<text x="{fmt1(x)}" y="{TICKER_BASELINE}"><tspan class="tk-lbl">{esc(label)}</tspan>'
+                f'<tspan dx="5" class="{kind}">{esc(value)}</tspan></text>'
+            )
+            separator_x = x + item_width(label, value) + TICKER_GAP / 2 - 2
+            lines.append(
+                f'<text class="tk-sep" x="{fmt1(separator_x)}" y="{TICKER_BASELINE - 1:.1f}">\u2022</text>'
+            )
+    return "\n".join(lines), loop
+
+
+def ticker_tokens(stats, player):
+    _, line = phase_line(stats)
+    items = [(label, value, "tk-val") for label, value in counting_items(line) + advanced_items(line)]
+    items.append(("DRAFT", f"S{player['draftSeason']}", "tk-bio"))
+    markup, loop = ticker_markup(items)
     return {
-        f"{prefix}_CF": fmt1(advanced["CFPct"]),
-        f"{prefix}_FF": fmt1(advanced["FFPct"]),
-        f"{prefix}_PDO": fmt1(advanced["PDO"]),
-        f"{prefix}_GF60": fmt1(advanced["GF60"]),
-        f"{prefix}_GA60": fmt1(advanced["GA60"]),
-        f"{prefix}_SF60": fmt1(advanced["SF60"]),
-        f"{prefix}_SA60": fmt1(advanced["SA60"]),
+        "TICKER_ITEMS": markup,
+        "TICKER_LOOP": fmt1(loop),
+        "TICKER_SECONDS": trim(loop / TICKER_SPEED, 2),
     }
 
 
-def trim(value, places):
-    """Shortest CSS-safe form: 21 rather than 21.00, 14.167 rather than 14.16700."""
-    text = f"{value:.{places}f}".rstrip("0").rstrip(".")
-    return text or "0"
+def season_label(stats):
+    phase, _ = phase_line(stats)
+    return f"S{stats['season']} {PHASE_LABELS[phase]}"
 
 
-def cycle_timings(card_count):
-    """Animation timings for a rail of card_count cards.
+# --------------------------------------------------------------------------
+# hometown flag
+# --------------------------------------------------------------------------
 
-    The keyframe percentages are one card's turn expressed against the whole
-    loop, so they have to move with the card count. Hardcoding them is what
-    silently breaks the rotation when a card is added.
-    """
-    if card_count < 1:
-        raise BuildError("the ticker rail needs at least one card")
-    dwell = CARD_DWELL_SECONDS
-    total = dwell * card_count
-    slot = 100.0 / card_count  # one card's share of the loop, as a percentage
-
-    # Negative delays start each card partway through the loop, so card i comes
-    # up at (i-1) * dwell seconds. Card 1 needs none; it leads.
-    delays = " ".join(
-        f".c{i}{{animation-delay:-{trim(total - (i - 1) * dwell, 2)}s}}"
-        for i in range(2, card_count + 1)
+def swiss_flag(x, y, size):
+    unit = size / 32
+    cross = (
+        f"M{trim(x + 13 * unit, 3)} {trim(y + 6 * unit, 3)}h{trim(6 * unit, 3)}v{trim(7 * unit, 3)}"
+        f"h{trim(7 * unit, 3)}v{trim(6 * unit, 3)}h{trim(-7 * unit, 3)}v{trim(7 * unit, 3)}"
+        f"h{trim(-6 * unit, 3)}v{trim(-7 * unit, 3)}h{trim(-7 * unit, 3)}v{trim(-6 * unit, 3)}"
+        f"h{trim(7 * unit, 3)}z"
     )
+    return (
+        f'<rect x="{trim(x, 2)}" y="{trim(y, 2)}" width="{trim(size, 2)}" height="{trim(size, 2)}" '
+        f'rx="1" fill="#d52b1e"/><path d="{cross}" fill="#fff"/>'
+    )
+
+
+# Only the flags this signature has needed so far. A country not listed simply
+# shows no flag; the hometown text slides left into its place.
+FLAGS = {"Switzerland": swiss_flag}
+
+
+def hometown_tokens(birthplace):
+    country = birthplace.rsplit(",", 1)[-1].strip()
+    draw = FLAGS.get(country)
     return {
-        "CYCLE_SECONDS": trim(total, 2),
-        "CYCLE_DELAYS": delays,
-        "CYCLE_IN": trim(slot * CARD_FADE_IN, 3),
-        "CYCLE_HOLD": trim(slot * CARD_FADE_OUT, 3),
-        "CYCLE_OUT": trim(slot, 3),
+        "HOME_FLAG": draw(FLAG_X, FLAG_Y, FLAG_SIZE) if draw else "",
+        "HOME_X": trim(HOME_TEXT_X_WITH_FLAG if draw else FLAG_X, 2),
+        "BIRTHPLACE": esc(birthplace.upper()),
     }
 
 
@@ -258,8 +363,7 @@ MARK_CENTRE_X = 535.0
 MARK_CENTRE_Y = 76.0
 
 # Fitted by the artwork's longer side. Tampa Bay's lockup carries its own
-# wordmark, and 132 is the size at which its smaller line stays legible while
-# the whole thing still clears the column divider.
+# wordmark, and 132 is the size at which its smaller line stays legible.
 MARK_PRESENTATION = {"Tampa_Bay": {"box": 132.0}}
 DEFAULT_PRESENTATION = {"box": 120.0}
 
@@ -294,24 +398,6 @@ def mark_geometry(markup):
     }
 
 
-def optional_block(template, name, keep):
-    """Keep or drop one marked region, removing its markers either way."""
-    region = r"[ \t]*<!--%s_START-->\n(.*?)[ \t]*<!--%s_END-->\n" % (name, name)
-    match = re.search(region, template, re.DOTALL)
-    if not match:
-        raise BuildError(f"template has no <!--{name}_START/END--> block")
-    return re.sub(region, match.group(1) if keep else "", template, flags=re.DOTALL)
-
-
-def prepare_template(template, has_playoffs):
-    """Resolve the optional region before any token is substituted.
-
-    The cards live in the template so the design stays in one file; only the
-    decision to include them lives here.
-    """
-    return optional_block(template, "PLAYOFF_CARDS", has_playoffs)
-
-
 def splice_mark(svg, body):
     """Drop the fetched crest in after token substitution.
 
@@ -324,39 +410,31 @@ def splice_mark(svg, body):
     return svg.replace(marker, body)
 
 
-def count_cards(template):
-    numbers = sorted(int(n) for n in re.findall(r'class="card c(\d+)"', template))
-    if numbers != list(range(1, len(numbers) + 1)):
-        raise BuildError(f"card classes are not a contiguous run from c1: found {numbers}")
-    return len(numbers)
+# --------------------------------------------------------------------------
+# tokens and rendering
+# --------------------------------------------------------------------------
 
-
-def build_tokens(data, card_count):
+def build_tokens(data):
     player = data["player"]
     team = data["team"]
     stats = data["stats"]
 
     tokens = {
-        "ARIA_LABEL": (
+        "ARIA_LABEL": esc(
             f"{player['name']}, number {player['jerseyNumber']}, "
             f"{player['position']}, {team['name']}, {player['currentLeague']}"
         ),
         "NUMBER": str(player["jerseyNumber"]),
-        "NAME": player["name"].upper(),
-        "POSITION": player["position"].upper(),
-        "BIRTHPLACE": player["birthplace"].upper(),
-        "DRAFT_CLASS": f"S{player['draftSeason']}",
+        "NAME": esc(player["name"].upper()),
+        "POSITION": esc(player["position"].upper()),
         "HEIGHT": format_height(player["height"]),
         "WEIGHT": str(player["weight"]),
-        "SHOOTS": player["handedness"].upper(),
-        "SEASON": str(stats["season"]),
+        "SHOOTS": esc(player["handedness"].upper()),
+        "SEASON_LABEL": season_label(stats),
     }
+    tokens.update(hometown_tokens(player["birthplace"]))
     tokens.update(bar_geometry(player["totalTPE"], player["appliedTPE"]))
-    tokens.update(cycle_timings(card_count))
-    tokens.update(counting_tokens(stats["regular"], "ST"))
-    tokens.update(advanced_tokens(stats["regular"], "ST"))
-    if "playoffs" in stats:
-        tokens.update(counting_tokens(stats["playoffs"], "PO"))
+    tokens.update(ticker_tokens(stats, player))
 
     points = radar_points(data["attributes"])
     tokens["RADAR_POINTS"] = " ".join(f"{fmt1(x)},{fmt1(y)}" for x, y in points)
@@ -380,53 +458,63 @@ def render(template, tokens):
 # validation
 # --------------------------------------------------------------------------
 
-def _keyframe_width(svg, keyframe):
-    match = re.search(
-        r"@keyframes\s+" + keyframe + r"\s*\{.*?to\s*\{\s*width:\s*([0-9.]+)px",
-        svg,
-        re.DOTALL,
-    )
-    return match.group(1) if match else None
+def _rect_attributes(svg, css_class):
+    match = re.search(r'<rect[^>]*class="' + css_class + r'"[^>]*>', svg)
+    if not match:
+        return None
+    found = dict(re.findall(r'\s(y|height)="([0-9.]+)"', match.group(0)))
+    return (float(found["y"]), float(found["height"])) if len(found) == 2 else None
 
 
-def _reduced_motion_width(svg, css_class):
-    match = re.search(
-        r"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{.*?\."
-        + css_class
-        + r"\s*\{[^}]*width:\s*([0-9.]+)px",
-        svg,
-        re.DOTALL,
-    )
-    return match.group(1) if match else None
+def check_bar_geometry(svg):
+    """Both fills must stand on the bottom edge, and applied cannot outgrow total.
 
-
-def _rect_width(svg, css_class):
-    match = re.search(r'<rect[^>]*class="' + css_class + r'"[^>]*width="([0-9.]+)"', svg)
-    return match.group(1) if match else None
-
-
-def check_bar_widths(svg):
-    """The one thing most likely to end up half-updated.
-
-    Each bar width is written in three independent places: the keyframe that
-    animates it, the reduced-motion rule that pins it, and the rect attribute
-    that renders it without CSS. Any one of them going stale is invisible until
-    someone views the sig in the exact mode that reads the stale copy.
+    The bar grows by scaling from the bottom, so a rect that stops short of the
+    edge animates from the wrong place and then sits floating in the strip.
     """
-    errors = []
-    for keyframe, css_class in (("fillTotal", "tpeTotal"), ("fillApp", "tpeApp")):
-        places = {
-            f"@keyframes {keyframe}": _keyframe_width(svg, keyframe),
-            f"reduced-motion .{css_class}": _reduced_motion_width(svg, css_class),
-            f'<rect class="{css_class}">': _rect_width(svg, css_class),
-        }
-        absent = [where for where, value in places.items() if value is None]
-        if absent:
-            errors.append(f"{css_class}: width not found in {', '.join(absent)}")
+    errors, heights = [], {}
+    for css_class in ("tpeTotal", "tpeApp"):
+        geometry = _rect_attributes(svg, css_class)
+        if geometry is None:
+            errors.append(f"{css_class}: rect with y and height not found")
             continue
-        if len(set(places.values())) != 1:
-            detail = ", ".join(f"{where}={value}" for where, value in places.items())
-            errors.append(f"{css_class}: widths disagree across its three places: {detail}")
+        y, height = geometry
+        heights[css_class] = height
+        if abs(y + height - CANVAS_HEIGHT) > 0.11:
+            errors.append(
+                f"{css_class}: y={y} + height={height} ends at {y + height:.1f}, "
+                f"not the {CANVAS_HEIGHT:.0f} bottom edge"
+            )
+    if len(heights) == 2 and heights["tpeApp"] > heights["tpeTotal"]:
+        errors.append(f"applied fill {heights['tpeApp']} is taller than the total {heights['tpeTotal']}")
+    return errors
+
+
+LABEL_PATTERN = re.compile(
+    r'<text class="tpeLbl[^"]*" text-anchor="(start|end)" '
+    r'transform="translate\([0-9.]+ ([-0-9.]+)\) rotate\(-90\)">([^<]*)</text>'
+)
+
+
+def check_labels_fit(svg):
+    """A bar label that runs off the top or bottom would be clipped by the viewBox.
+
+    Rotated -90, a start-anchored label runs up from its point and an
+    end-anchored one runs down from it.
+    """
+    errors, found = [], 0
+    for anchor, y_text, text in LABEL_PATTERN.findall(svg):
+        found += 1
+        if not text.strip():
+            continue
+        y, length = float(y_text), text_width(text)
+        top, bottom = (y - length, y) if anchor == "start" else (y, y + length)
+        if top < 0:
+            errors.append(f"bar label {text!r} reaches y={top:.1f}, above the canvas")
+        if bottom > CANVAS_HEIGHT:
+            errors.append(f"bar label {text!r} reaches y={bottom:.1f}, below the canvas")
+    if found != 2:
+        errors.append(f"expected 2 bar labels, found {found}")
     return errors
 
 
@@ -449,33 +537,21 @@ def check_logo(svg, body):
     return []
 
 
-def check_labels_fit(svg):
-    """A bar label that runs off the canvas would be clipped by the viewBox."""
-    errors = []
-    for match in re.finditer(r'<text\s([^>]*class="tpeLbl[^"]*"[^>]*)>([^<]*)</text>', svg):
-        attributes, text = match.group(1), match.group(2)
-        if not text.strip():
-            continue
-        anchor = re.search(r'\bx="([0-9.]+)"', attributes)
-        if not anchor:
-            errors.append(f"bar label {text!r} has no usable x attribute")
-            continue
-        x = float(anchor.group(1))
-        width = text_width(text)
-        ends_at_x = 'text-anchor="end"' in attributes
-        left = x - width if ends_at_x else x
-        right = x if ends_at_x else x + width
-        if right > CANVAS_WIDTH:
-            errors.append(
-                f"bar label {text!r} ends at x={right:.1f}, past the {CANVAS_WIDTH:.0f} canvas"
-            )
-        if left < 0:
-            errors.append(f"bar label {text!r} starts at x={left:.1f}, left of the canvas")
-    return errors
+REQUIRED_CSS = (
+    ("@media (prefers-reduced-motion: reduce)", "reduced motion block"),
+    ("@keyframes growY", "TPE bar keyframes"),
+    ("@keyframes run", "ticker keyframes"),
+    ("@keyframes flow", "number colour-flow keyframes"),
+    ("@keyframes bloom", "radar bloom keyframes"),
+)
 
 
-def validate(svg, template, body):
-    """Return a list of reasons this SVG must not be written. Empty means good."""
+def validate(svg, template, body, generated):
+    """Return a list of reasons this SVG must not be written. Empty means good.
+
+    generated is the markup the build wrote into tokens, which the size check
+    has to count alongside the template and the crest.
+    """
     errors = []
 
     try:
@@ -487,15 +563,8 @@ def validate(svg, template, body):
     if leftover:
         errors.append(f"unsubstituted tokens remain: {', '.join(leftover)}")
 
-    errors.extend(check_bar_widths(svg))
-
-    for required, label in (
-        ("@media (prefers-reduced-motion: reduce)", "reduced motion block"),
-        ("@keyframes fillTotal", "fillTotal keyframes"),
-        ("@keyframes fillApp", "fillApp keyframes"),
-        ("@keyframes cycle", "ticker cycle keyframes"),
-        ("@keyframes bloom", "radar bloom keyframes"),
-    ):
+    errors.extend(check_bar_geometry(svg))
+    for required, label in REQUIRED_CSS:
         if required not in svg:
             errors.append(f"{label} did not survive the build ({required!r} missing)")
 
@@ -506,14 +575,12 @@ def validate(svg, template, body):
     if size < MIN_OUTPUT_BYTES:
         errors.append(f"output is {size} bytes, below the {MIN_OUTPUT_BYTES} floor")
 
-    # The crest is no longer part of the template, so the template alone is no
-    # longer the right yardstick. Template plus the mark spliced into it is.
-    reference = len(template.encode("utf-8")) + len(body.encode("utf-8"))
+    reference = sum(len(part.encode("utf-8")) for part in (template, body, generated))
     drift = abs(size - reference) / reference
     if drift > SIZE_TOLERANCE:
         errors.append(
             f"output is {size} bytes against an expected {reference} "
-            f"(template plus mark), a {drift:.0%} change; over the "
+            f"(template, mark and generated markup), a {drift:.0%} change; over the "
             f"{SIZE_TOLERANCE:.0%} tolerance"
         )
     return errors
@@ -521,22 +588,12 @@ def validate(svg, template, body):
 
 def build(template, data, mark_markup):
     """Render and validate. Raises BuildError rather than returning bad markup."""
-    has_playoffs = "playoffs" in data["stats"]
     body, mark_tokens = mark_geometry(mark_markup)
-    prepared = prepare_template(template, has_playoffs)
-
-    card_count = count_cards(prepared)
-    expected = REGULAR_CARDS + (PLAYOFF_CARDS if has_playoffs else 0)
-    if card_count != expected:
-        raise BuildError(
-            f"expected {expected} cards with playoffs "
-            f"{'present' if has_playoffs else 'absent'}, template has {card_count}"
-        )
-
-    tokens = build_tokens(data, card_count)
+    tokens = build_tokens(data)
     tokens.update(mark_tokens)
-    svg = splice_mark(render(prepared, tokens), body)
-    errors = validate(svg, prepared, body)
+    svg = splice_mark(render(template, tokens), body)
+    generated = tokens["TICKER_ITEMS"] + tokens["HOME_FLAG"]
+    errors = validate(svg, template, body, generated)
     if errors:
         raise BuildError("refusing to write leyla.svg:\n  - " + "\n  - ".join(errors))
     return svg

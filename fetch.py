@@ -32,8 +32,13 @@ INDEX_STACK = "https://index.simulationhockey.com/stack/{league}.stack.svg"
 # The index documents these as "rs", "ps" and "po". Those values are silently
 # ignored and fall through to regular season, so passing them looks like it
 # works and quietly gives the wrong data. Only the full words select anything.
+PRESEASON = "preseason"
 REGULAR = "regular"
 PLAYOFFS = "playoffs"
+
+# A season runs in this order. When a season has games in more than one phase,
+# the latest of them is the one the league is in now, so it is the one shown.
+PHASE_ORDER = (PRESEASON, REGULAR, PLAYOFFS)
 
 # The index numbers its leagues in /api/v1/leagues, and the portal's own
 # indexRecords use that same numbering, so one map serves both lookups.
@@ -239,53 +244,63 @@ def fetch_phase(index_id, league_id, phase):
     return records
 
 
-def fetch_stats(index_id, league_id):
-    """The newest season she has played, and that season's playoffs once they start.
+def pick_phase(records_by_phase):
+    """The phase she most recently played in, as (phase, record).
 
-    One rule drives the whole lifecycle: the display season is the newest season
-    with regular-season games, and playoffs only ever attach to that same season.
-
-    So the playoff figures appear when the run begins and stay through the
-    offseason, because nothing newer has regular-season games yet. Preseason is
-    ignored entirely, which is why exhibition games never displace a real season.
-    The moment the next regular season is simmed, the display season advances and
-    the playoff figures drop with it.
+    The newest season with games in any phase wins, and within it the latest
+    phase with games. So pre-season shows until the regular season is simmed,
+    playoffs take over from game one of a run, and the offseason keeps whatever
+    she finished on. A club that misses the playoffs stays on its regular season.
     """
-    regular_records = fetch_phase(index_id, league_id, REGULAR)
-    if not regular_records:
-        raise ShapeError(f"index returned no regular season records for {index_id}")
+    played = [
+        (record["season"], PHASE_ORDER.index(phase), phase, record)
+        for phase, records in records_by_phase.items()
+        for record in records
+        if record["gamesPlayed"] > 0
+    ]
+    if played:
+        _, _, phase, record = max(played, key=lambda entry: entry[:2])
+        return phase, record
 
-    played = [r for r in regular_records if r["gamesPlayed"] > 0]
-    regular = max(played or regular_records, key=lambda r: r["season"])
-    season = regular["season"]
+    # Nothing played yet anywhere, e.g. a fresh record before her first game.
+    # The newest regular-season row still names the season and the club.
+    regular = records_by_phase.get(REGULAR) or []
+    if not regular:
+        raise ShapeError("index returned no stats records in any phase")
+    return REGULAR, max(regular, key=lambda r: r["season"])
 
-    advanced = regular.get("advancedStats")
-    if not isinstance(advanced, dict):
-        raise ShapeError(f"index stats S{season}: 'advancedStats' is not an object")
-    missing = [f for f in ADVANCED_FIELDS if not isinstance(advanced.get(f), (int, float))]
-    if missing:
-        raise ShapeError(f"index stats S{season}: advancedStats missing {', '.join(missing)}")
+
+def fetch_stats(index_id, league_id):
+    """The figures for the phase of the season she most recently played in.
+
+    Only that one phase is kept: the signature's ticker shows the part of the
+    season the league is in now, not a history of the year.
+    """
+    records = {phase: fetch_phase(index_id, league_id, phase) for phase in PHASE_ORDER}
+    phase, record = pick_phase(records)
+    season = record["season"]
 
     stats = {
         "season": season,
+        "phase": phase,
         # Whose sweater these numbers were earned in. Usually her current club,
         # but not between a call-up and her first game in the new league, which
         # is exactly when the signature must not imply otherwise.
-        "team": regular["team"],
-        "regular": {field: regular[field] for field in PHASE_FIELDS},
+        "team": record["team"],
+        phase: {field: record[field] for field in PHASE_FIELDS},
     }
-    stats["regular"]["advanced"] = {field: advanced[field] for field in ADVANCED_FIELDS}
 
-    playoffs = next(
-        (
-            record
-            for record in fetch_phase(index_id, league_id, PLAYOFFS)
-            if record["season"] == season and record["gamesPlayed"] > 0
-        ),
-        None,
-    )
-    if playoffs:
-        stats["playoffs"] = {field: playoffs[field] for field in PHASE_FIELDS}
+    # Possession and rate metrics are kept for the regular season only. Over a
+    # seven-game pre-season or a short playoff run they describe luck, not her.
+    # An unplayed season has no rates at all, so nothing is required of it.
+    if phase == REGULAR and record["gamesPlayed"] > 0:
+        advanced = record.get("advancedStats")
+        if not isinstance(advanced, dict):
+            raise ShapeError(f"index stats S{season}: 'advancedStats' is not an object")
+        missing = [f for f in ADVANCED_FIELDS if not isinstance(advanced.get(f), (int, float))]
+        if missing:
+            raise ShapeError(f"index stats S{season}: advancedStats missing {', '.join(missing)}")
+        stats[phase]["advanced"] = {field: advanced[field] for field in ADVANCED_FIELDS}
     return stats
 
 
@@ -367,7 +382,6 @@ def main():
     LOGO_PATH.write_text(mark + "\n", encoding="utf-8", newline="\n")
 
     player, stats, team = data["player"], data["stats"], data["team"]
-    playoffs = stats.get("playoffs")
     # Name the source of the stats whenever it is not the club she plays for now,
     # so a call-up is visible in the log rather than looking like stale data.
     elsewhere = (
@@ -378,8 +392,7 @@ def main():
         f"{player['name']}: {player['totalTPE']} TPE "
         f"({player['appliedTPE']} applied, {player['bankedTPE']} banked), "
         f"{team['name']} ({player['currentLeague']}), S{stats['season']} "
-        f"{stats['regular']['gamesPlayed']}gp regular"
-        + (f" + {playoffs['gamesPlayed']}gp playoffs" if playoffs else " (no playoff games)")
+        f"{stats['phase']}: {stats[stats['phase']]['gamesPlayed']}gp"
         + elsewhere
     )
     return 0
