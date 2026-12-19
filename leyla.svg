@@ -56,8 +56,8 @@
   /* The ticker holds two copies of the strip, one loop apart, and slides left
      by exactly one loop, so the last frame is the first. build.py writes both
      numbers from the measured strip. */
-  .tickRun{animation:run 68.61s linear infinite}
-  @keyframes run{to{transform:translateX(-1783.8px)}}
+  .tickRun{animation:run 68.93s linear infinite}
+  @keyframes run{to{transform:translateX(-1792.1px)}}
 
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important}
@@ -514,98 +514,98 @@
 <line x1="15" y1="172" x2="620" y2="172" stroke="#eaf6ff" stroke-opacity=".12"/>
 <text class="ghostS" clip-path="url(#rc)" x="620.9" y="200" text-anchor="end">S91 REGULAR SEASON</text>
 <g clip-path="url(#rc)"><g transform="translate(12 0)"><g class="tickRun">
-<text x="24.0" y="190.4"><tspan class="tk-lbl">GP</tspan><tspan dx="5" class="tk-val">63</tspan></text>
+<text x="24.0" y="190.4"><tspan class="tk-lbl">GP</tspan><tspan dx="5" class="tk-val">66</tspan></text>
 <text class="tk-sep" x="70.8" y="189.4">•</text>
-<text x="85.8" y="190.4"><tspan class="tk-lbl">G</tspan><tspan dx="5" class="tk-val">4</tspan></text>
+<text x="85.8" y="190.4"><tspan class="tk-lbl">G</tspan><tspan dx="5" class="tk-val">5</tspan></text>
 <text class="tk-sep" x="117.2" y="189.4">•</text>
-<text x="132.2" y="190.4"><tspan class="tk-lbl">A</tspan><tspan dx="5" class="tk-val">33</tspan></text>
+<text x="132.2" y="190.4"><tspan class="tk-lbl">A</tspan><tspan dx="5" class="tk-val">34</tspan></text>
 <text class="tk-sep" x="171.9" y="189.4">•</text>
-<text x="186.9" y="190.4"><tspan class="tk-lbl">PTS</tspan><tspan dx="5" class="tk-val">37</tspan></text>
+<text x="186.9" y="190.4"><tspan class="tk-lbl">PTS</tspan><tspan dx="5" class="tk-val">39</tspan></text>
 <text class="tk-sep" x="240.8" y="189.4">•</text>
-<text x="255.8" y="190.4"><tspan class="tk-lbl">+/-</tspan><tspan dx="5" class="tk-val">+52</tspan></text>
+<text x="255.8" y="190.4"><tspan class="tk-lbl">+/-</tspan><tspan dx="5" class="tk-val">+56</tspan></text>
 <text class="tk-sep" x="318.0" y="189.4">•</text>
 <text x="333.0" y="190.4"><tspan class="tk-lbl">PIM</tspan><tspan dx="5" class="tk-val">36</tspan></text>
 <text class="tk-sep" x="386.9" y="189.4">•</text>
-<text x="401.9" y="190.4"><tspan class="tk-lbl">SOG</tspan><tspan dx="5" class="tk-val">151</tspan></text>
+<text x="401.9" y="190.4"><tspan class="tk-lbl">SOG</tspan><tspan dx="5" class="tk-val">155</tspan></text>
 <text class="tk-sep" x="464.1" y="189.4">•</text>
-<text x="479.1" y="190.4"><tspan class="tk-lbl">S%</tspan><tspan dx="5" class="tk-val">2.6</tspan></text>
+<text x="479.1" y="190.4"><tspan class="tk-lbl">S%</tspan><tspan dx="5" class="tk-val">3.2</tspan></text>
 <text class="tk-sep" x="534.2" y="189.4">•</text>
-<text x="549.2" y="190.4"><tspan class="tk-lbl">HITS</tspan><tspan dx="5" class="tk-val">93</tspan></text>
-<text class="tk-sep" x="610.2" y="189.4">•</text>
-<text x="625.2" y="190.4"><tspan class="tk-lbl">BLK</tspan><tspan dx="5" class="tk-val">68</tspan></text>
-<text class="tk-sep" x="679.1" y="189.4">•</text>
-<text x="694.1" y="190.4"><tspan class="tk-lbl">TK</tspan><tspan dx="5" class="tk-val">38</tspan></text>
-<text class="tk-sep" x="740.9" y="189.4">•</text>
-<text x="755.9" y="190.4"><tspan class="tk-lbl">TK-GV</tspan><tspan dx="5" class="tk-val">+26</tspan></text>
-<text class="tk-sep" x="832.3" y="189.4">•</text>
-<text x="847.3" y="190.4"><tspan class="tk-lbl">ATOI</tspan><tspan dx="5" class="tk-val">20:23</tspan></text>
-<text class="tk-sep" x="933.2" y="189.4">•</text>
-<text x="948.2" y="190.4"><tspan class="tk-lbl">PPP</tspan><tspan dx="5" class="tk-val">7</tspan></text>
-<text class="tk-sep" x="993.8" y="189.4">•</text>
-<text x="1008.8" y="190.4"><tspan class="tk-lbl">SHP</tspan><tspan dx="5" class="tk-val">0</tspan></text>
-<text class="tk-sep" x="1054.4" y="189.4">•</text>
-<text x="1069.4" y="190.4"><tspan class="tk-lbl">CF%</tspan><tspan dx="5" class="tk-val">56.4</tspan></text>
-<text class="tk-sep" x="1139.9" y="189.4">•</text>
-<text x="1154.9" y="190.4"><tspan class="tk-lbl">FF%</tspan><tspan dx="5" class="tk-val">57.2</tspan></text>
-<text class="tk-sep" x="1225.4" y="189.4">•</text>
-<text x="1240.4" y="190.4"><tspan class="tk-lbl">PDO</tspan><tspan dx="5" class="tk-val">105.9</tspan></text>
-<text class="tk-sep" x="1319.2" y="189.4">•</text>
-<text x="1334.2" y="190.4"><tspan class="tk-lbl">GF/60</tspan><tspan dx="5" class="tk-val">5.8</tspan></text>
-<text class="tk-sep" x="1410.6" y="189.4">•</text>
-<text x="1425.6" y="190.4"><tspan class="tk-lbl">GA/60</tspan><tspan dx="5" class="tk-val">2.7</tspan></text>
-<text class="tk-sep" x="1502.0" y="189.4">•</text>
-<text x="1517.0" y="190.4"><tspan class="tk-lbl">SF/60</tspan><tspan dx="5" class="tk-val">37.9</tspan></text>
-<text class="tk-sep" x="1601.7" y="189.4">•</text>
-<text x="1616.7" y="190.4"><tspan class="tk-lbl">SA/60</tspan><tspan dx="5" class="tk-val">28.4</tspan></text>
-<text class="tk-sep" x="1701.4" y="189.4">•</text>
-<text x="1716.4" y="190.4"><tspan class="tk-lbl">DRAFT</tspan><tspan dx="5" class="tk-bio">S87</tspan></text>
-<text class="tk-sep" x="1792.8" y="189.4">•</text>
-<text x="1807.8" y="190.4"><tspan class="tk-lbl">GP</tspan><tspan dx="5" class="tk-val">63</tspan></text>
-<text class="tk-sep" x="1854.6" y="189.4">•</text>
-<text x="1869.6" y="190.4"><tspan class="tk-lbl">G</tspan><tspan dx="5" class="tk-val">4</tspan></text>
-<text class="tk-sep" x="1901.0" y="189.4">•</text>
-<text x="1916.0" y="190.4"><tspan class="tk-lbl">A</tspan><tspan dx="5" class="tk-val">33</tspan></text>
-<text class="tk-sep" x="1955.7" y="189.4">•</text>
-<text x="1970.7" y="190.4"><tspan class="tk-lbl">PTS</tspan><tspan dx="5" class="tk-val">37</tspan></text>
-<text class="tk-sep" x="2024.6" y="189.4">•</text>
-<text x="2039.6" y="190.4"><tspan class="tk-lbl">+/-</tspan><tspan dx="5" class="tk-val">+52</tspan></text>
-<text class="tk-sep" x="2101.8" y="189.4">•</text>
-<text x="2116.8" y="190.4"><tspan class="tk-lbl">PIM</tspan><tspan dx="5" class="tk-val">36</tspan></text>
-<text class="tk-sep" x="2170.7" y="189.4">•</text>
-<text x="2185.7" y="190.4"><tspan class="tk-lbl">SOG</tspan><tspan dx="5" class="tk-val">151</tspan></text>
-<text class="tk-sep" x="2247.9" y="189.4">•</text>
-<text x="2262.9" y="190.4"><tspan class="tk-lbl">S%</tspan><tspan dx="5" class="tk-val">2.6</tspan></text>
-<text class="tk-sep" x="2318.0" y="189.4">•</text>
-<text x="2333.0" y="190.4"><tspan class="tk-lbl">HITS</tspan><tspan dx="5" class="tk-val">93</tspan></text>
-<text class="tk-sep" x="2394.0" y="189.4">•</text>
-<text x="2409.0" y="190.4"><tspan class="tk-lbl">BLK</tspan><tspan dx="5" class="tk-val">68</tspan></text>
-<text class="tk-sep" x="2462.9" y="189.4">•</text>
-<text x="2477.9" y="190.4"><tspan class="tk-lbl">TK</tspan><tspan dx="5" class="tk-val">38</tspan></text>
-<text class="tk-sep" x="2524.7" y="189.4">•</text>
-<text x="2539.7" y="190.4"><tspan class="tk-lbl">TK-GV</tspan><tspan dx="5" class="tk-val">+26</tspan></text>
-<text class="tk-sep" x="2616.1" y="189.4">•</text>
-<text x="2631.1" y="190.4"><tspan class="tk-lbl">ATOI</tspan><tspan dx="5" class="tk-val">20:23</tspan></text>
-<text class="tk-sep" x="2717.0" y="189.4">•</text>
-<text x="2732.0" y="190.4"><tspan class="tk-lbl">PPP</tspan><tspan dx="5" class="tk-val">7</tspan></text>
-<text class="tk-sep" x="2777.6" y="189.4">•</text>
-<text x="2792.6" y="190.4"><tspan class="tk-lbl">SHP</tspan><tspan dx="5" class="tk-val">0</tspan></text>
-<text class="tk-sep" x="2838.2" y="189.4">•</text>
-<text x="2853.2" y="190.4"><tspan class="tk-lbl">CF%</tspan><tspan dx="5" class="tk-val">56.4</tspan></text>
-<text class="tk-sep" x="2923.7" y="189.4">•</text>
-<text x="2938.7" y="190.4"><tspan class="tk-lbl">FF%</tspan><tspan dx="5" class="tk-val">57.2</tspan></text>
-<text class="tk-sep" x="3009.2" y="189.4">•</text>
-<text x="3024.2" y="190.4"><tspan class="tk-lbl">PDO</tspan><tspan dx="5" class="tk-val">105.9</tspan></text>
-<text class="tk-sep" x="3103.0" y="189.4">•</text>
-<text x="3118.0" y="190.4"><tspan class="tk-lbl">GF/60</tspan><tspan dx="5" class="tk-val">5.8</tspan></text>
-<text class="tk-sep" x="3194.4" y="189.4">•</text>
-<text x="3209.4" y="190.4"><tspan class="tk-lbl">GA/60</tspan><tspan dx="5" class="tk-val">2.7</tspan></text>
-<text class="tk-sep" x="3285.8" y="189.4">•</text>
-<text x="3300.8" y="190.4"><tspan class="tk-lbl">SF/60</tspan><tspan dx="5" class="tk-val">37.9</tspan></text>
-<text class="tk-sep" x="3385.5" y="189.4">•</text>
-<text x="3400.5" y="190.4"><tspan class="tk-lbl">SA/60</tspan><tspan dx="5" class="tk-val">28.4</tspan></text>
-<text class="tk-sep" x="3485.2" y="189.4">•</text>
-<text x="3500.2" y="190.4"><tspan class="tk-lbl">DRAFT</tspan><tspan dx="5" class="tk-bio">S87</tspan></text>
-<text class="tk-sep" x="3576.6" y="189.4">•</text>
+<text x="549.2" y="190.4"><tspan class="tk-lbl">HITS</tspan><tspan dx="5" class="tk-val">101</tspan></text>
+<text class="tk-sep" x="618.5" y="189.4">•</text>
+<text x="633.5" y="190.4"><tspan class="tk-lbl">BLK</tspan><tspan dx="5" class="tk-val">68</tspan></text>
+<text class="tk-sep" x="687.4" y="189.4">•</text>
+<text x="702.4" y="190.4"><tspan class="tk-lbl">TK</tspan><tspan dx="5" class="tk-val">38</tspan></text>
+<text class="tk-sep" x="749.2" y="189.4">•</text>
+<text x="764.2" y="190.4"><tspan class="tk-lbl">TK-GV</tspan><tspan dx="5" class="tk-val">+26</tspan></text>
+<text class="tk-sep" x="840.6" y="189.4">•</text>
+<text x="855.6" y="190.4"><tspan class="tk-lbl">ATOI</tspan><tspan dx="5" class="tk-val">20:24</tspan></text>
+<text class="tk-sep" x="941.5" y="189.4">•</text>
+<text x="956.5" y="190.4"><tspan class="tk-lbl">PPP</tspan><tspan dx="5" class="tk-val">7</tspan></text>
+<text class="tk-sep" x="1002.1" y="189.4">•</text>
+<text x="1017.1" y="190.4"><tspan class="tk-lbl">SHP</tspan><tspan dx="5" class="tk-val">0</tspan></text>
+<text class="tk-sep" x="1062.7" y="189.4">•</text>
+<text x="1077.7" y="190.4"><tspan class="tk-lbl">CF%</tspan><tspan dx="5" class="tk-val">56.8</tspan></text>
+<text class="tk-sep" x="1148.2" y="189.4">•</text>
+<text x="1163.2" y="190.4"><tspan class="tk-lbl">FF%</tspan><tspan dx="5" class="tk-val">57.7</tspan></text>
+<text class="tk-sep" x="1233.7" y="189.4">•</text>
+<text x="1248.7" y="190.4"><tspan class="tk-lbl">PDO</tspan><tspan dx="5" class="tk-val">105.7</tspan></text>
+<text class="tk-sep" x="1327.5" y="189.4">•</text>
+<text x="1342.5" y="190.4"><tspan class="tk-lbl">GF/60</tspan><tspan dx="5" class="tk-val">5.9</tspan></text>
+<text class="tk-sep" x="1418.9" y="189.4">•</text>
+<text x="1433.9" y="190.4"><tspan class="tk-lbl">GA/60</tspan><tspan dx="5" class="tk-val">2.7</tspan></text>
+<text class="tk-sep" x="1510.3" y="189.4">•</text>
+<text x="1525.3" y="190.4"><tspan class="tk-lbl">SF/60</tspan><tspan dx="5" class="tk-val">38.3</tspan></text>
+<text class="tk-sep" x="1610.0" y="189.4">•</text>
+<text x="1625.0" y="190.4"><tspan class="tk-lbl">SA/60</tspan><tspan dx="5" class="tk-val">28.1</tspan></text>
+<text class="tk-sep" x="1709.7" y="189.4">•</text>
+<text x="1724.7" y="190.4"><tspan class="tk-lbl">DRAFT</tspan><tspan dx="5" class="tk-bio">S87</tspan></text>
+<text class="tk-sep" x="1801.1" y="189.4">•</text>
+<text x="1816.1" y="190.4"><tspan class="tk-lbl">GP</tspan><tspan dx="5" class="tk-val">66</tspan></text>
+<text class="tk-sep" x="1862.9" y="189.4">•</text>
+<text x="1877.9" y="190.4"><tspan class="tk-lbl">G</tspan><tspan dx="5" class="tk-val">5</tspan></text>
+<text class="tk-sep" x="1909.3" y="189.4">•</text>
+<text x="1924.3" y="190.4"><tspan class="tk-lbl">A</tspan><tspan dx="5" class="tk-val">34</tspan></text>
+<text class="tk-sep" x="1964.0" y="189.4">•</text>
+<text x="1979.0" y="190.4"><tspan class="tk-lbl">PTS</tspan><tspan dx="5" class="tk-val">39</tspan></text>
+<text class="tk-sep" x="2032.9" y="189.4">•</text>
+<text x="2047.9" y="190.4"><tspan class="tk-lbl">+/-</tspan><tspan dx="5" class="tk-val">+56</tspan></text>
+<text class="tk-sep" x="2110.1" y="189.4">•</text>
+<text x="2125.1" y="190.4"><tspan class="tk-lbl">PIM</tspan><tspan dx="5" class="tk-val">36</tspan></text>
+<text class="tk-sep" x="2179.0" y="189.4">•</text>
+<text x="2194.0" y="190.4"><tspan class="tk-lbl">SOG</tspan><tspan dx="5" class="tk-val">155</tspan></text>
+<text class="tk-sep" x="2256.2" y="189.4">•</text>
+<text x="2271.2" y="190.4"><tspan class="tk-lbl">S%</tspan><tspan dx="5" class="tk-val">3.2</tspan></text>
+<text class="tk-sep" x="2326.3" y="189.4">•</text>
+<text x="2341.3" y="190.4"><tspan class="tk-lbl">HITS</tspan><tspan dx="5" class="tk-val">101</tspan></text>
+<text class="tk-sep" x="2410.6" y="189.4">•</text>
+<text x="2425.6" y="190.4"><tspan class="tk-lbl">BLK</tspan><tspan dx="5" class="tk-val">68</tspan></text>
+<text class="tk-sep" x="2479.5" y="189.4">•</text>
+<text x="2494.5" y="190.4"><tspan class="tk-lbl">TK</tspan><tspan dx="5" class="tk-val">38</tspan></text>
+<text class="tk-sep" x="2541.3" y="189.4">•</text>
+<text x="2556.3" y="190.4"><tspan class="tk-lbl">TK-GV</tspan><tspan dx="5" class="tk-val">+26</tspan></text>
+<text class="tk-sep" x="2632.7" y="189.4">•</text>
+<text x="2647.7" y="190.4"><tspan class="tk-lbl">ATOI</tspan><tspan dx="5" class="tk-val">20:24</tspan></text>
+<text class="tk-sep" x="2733.6" y="189.4">•</text>
+<text x="2748.6" y="190.4"><tspan class="tk-lbl">PPP</tspan><tspan dx="5" class="tk-val">7</tspan></text>
+<text class="tk-sep" x="2794.2" y="189.4">•</text>
+<text x="2809.2" y="190.4"><tspan class="tk-lbl">SHP</tspan><tspan dx="5" class="tk-val">0</tspan></text>
+<text class="tk-sep" x="2854.8" y="189.4">•</text>
+<text x="2869.8" y="190.4"><tspan class="tk-lbl">CF%</tspan><tspan dx="5" class="tk-val">56.8</tspan></text>
+<text class="tk-sep" x="2940.3" y="189.4">•</text>
+<text x="2955.3" y="190.4"><tspan class="tk-lbl">FF%</tspan><tspan dx="5" class="tk-val">57.7</tspan></text>
+<text class="tk-sep" x="3025.8" y="189.4">•</text>
+<text x="3040.8" y="190.4"><tspan class="tk-lbl">PDO</tspan><tspan dx="5" class="tk-val">105.7</tspan></text>
+<text class="tk-sep" x="3119.6" y="189.4">•</text>
+<text x="3134.6" y="190.4"><tspan class="tk-lbl">GF/60</tspan><tspan dx="5" class="tk-val">5.9</tspan></text>
+<text class="tk-sep" x="3211.0" y="189.4">•</text>
+<text x="3226.0" y="190.4"><tspan class="tk-lbl">GA/60</tspan><tspan dx="5" class="tk-val">2.7</tspan></text>
+<text class="tk-sep" x="3302.4" y="189.4">•</text>
+<text x="3317.4" y="190.4"><tspan class="tk-lbl">SF/60</tspan><tspan dx="5" class="tk-val">38.3</tspan></text>
+<text class="tk-sep" x="3402.1" y="189.4">•</text>
+<text x="3417.1" y="190.4"><tspan class="tk-lbl">SA/60</tspan><tspan dx="5" class="tk-val">28.1</tspan></text>
+<text class="tk-sep" x="3501.8" y="189.4">•</text>
+<text x="3516.8" y="190.4"><tspan class="tk-lbl">DRAFT</tspan><tspan dx="5" class="tk-bio">S87</tspan></text>
+<text class="tk-sep" x="3593.2" y="189.4">•</text>
 </g></g></g>
 
 <!-- THE TPE BAR is the whole left edge: 200px is 2000 TPE, filling bottom-up.
