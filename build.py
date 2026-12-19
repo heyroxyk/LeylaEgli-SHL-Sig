@@ -29,7 +29,7 @@ CANVAS_HEIGHT = 200.0
 BAR_MAX_TPE = 2000.0  # the TPE bar is the full canvas height
 
 RADAR_CENTRE_X = 338.0
-RADAR_CENTRE_Y = 78.0
+RADAR_CENTRE_Y = 86.0
 RADAR_MAX_RADIUS = 54.0
 RADAR_SCALE_MAX = 20.0
 
@@ -360,7 +360,7 @@ def hometown_tokens(birthplace):
 # --------------------------------------------------------------------------
 
 MARK_CENTRE_X = 535.0
-MARK_CENTRE_Y = 76.0
+MARK_CENTRE_Y = 86.0
 
 # Fitted by the artwork's longer side. Tampa Bay's lockup carries its own
 # wordmark, and 132 is the size at which its smaller line stays legible.
