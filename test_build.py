@@ -33,7 +33,7 @@ ATTRIBUTES = {
     "leadership": 15, "temperament": 15, "professionalism": 15,
 }
 
-EXPECTED_RADAR = "338.0,37.5 370.7,59.1 370.7,96.9 338.0,101.0 308.8,94.9 302.9,57.8"
+EXPECTED_RADAR = "338.0,45.5 370.7,67.1 370.7,104.9 338.0,109.0 308.8,102.9 302.9,65.8"
 
 
 def load_template():
@@ -97,7 +97,7 @@ class RadarTests(unittest.TestCase):
         maxed = {name: 20 for name in ATTRIBUTES}
         top_x, top_y = build.radar_points(maxed)[0]
         self.assertAlmostEqual(top_x, 338.0, places=4)
-        self.assertAlmostEqual(top_y, 78.0 - 54.0, places=4)
+        self.assertAlmostEqual(top_y, 86.0 - 54.0, places=4)
 
     def test_missing_attribute_is_named(self):
         incomplete = {k: v for k, v in ATTRIBUTES.items() if k != "agility"}
