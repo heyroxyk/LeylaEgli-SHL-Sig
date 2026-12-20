@@ -23,15 +23,15 @@
     "shootingRange": 15,
     "shotBlocking": 12,
     "speed": 17,
-    "stamina": 16,
+    "stamina": 17,
     "stickchecking": 16,
     "strength": 17,
     "teamPlayer": 15,
     "temperament": 15
   },
   "player": {
-    "appliedTPE": 1151,
-    "bankedTPE": 19,
+    "appliedTPE": 1181,
+    "bankedTPE": 0,
     "birthplace": "Zug, Switzerland",
     "currentLeague": "SHL",
     "currentTeamID": 6,
@@ -41,7 +41,7 @@
     "jerseyNumber": 76,
     "name": "Leyla Egli",
     "position": "Right Defense",
-    "totalTPE": 1170,
+    "totalTPE": 1181,
     "weight": 178
   },
   "stats": {
